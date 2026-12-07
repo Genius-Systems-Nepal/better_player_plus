@@ -222,7 +222,7 @@ class _BetterPlayerVideoFitWidgetState extends State<_BetterPlayerVideoFitWidget
     super.didUpdateWidget(oldWidget);
     if (oldWidget.betterPlayerController.videoPlayerController != controller) {
       if (_initializedListener != null) {
-        oldWidget.betterPlayerController.videoPlayerController!.removeListener(_initializedListener!);
+        oldWidget.betterPlayerController.videoPlayerController?.removeListener(_initializedListener!);
       }
       _initialized = false;
       _initialize();
@@ -292,7 +292,7 @@ class _BetterPlayerVideoFitWidgetState extends State<_BetterPlayerVideoFitWidget
   @override
   void dispose() {
     if (_initializedListener != null) {
-      widget.betterPlayerController.videoPlayerController!.removeListener(_initializedListener!);
+      widget.betterPlayerController.videoPlayerController?.removeListener(_initializedListener!);
     }
     _controllerEventSubscription?.cancel();
     super.dispose();

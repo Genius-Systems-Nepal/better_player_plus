@@ -707,10 +707,11 @@ class BetterPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
 
     private fun enablePictureInPicture(player: BetterPlayer) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val act = activity ?: return
             player.setupMediaSession(flutterState!!.applicationContext)
-            activity!!.enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(
-                Rational(16, 9)
-            ).build())
+            act.enterPictureInPictureMode(
+                PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()
+            )
             startPictureInPictureListenerTimer(player)
             player.onPictureInPictureStatusChanged(true)
         }
@@ -718,6 +719,8 @@ class BetterPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
 
     private fun disablePictureInPicture(player: BetterPlayer) {
         stopPipHandler()
+        val act = activity
+        val wasInPip = act?.isInPictureInPictureMode == true
         pipEnterOnLeave = false
         pipLeavePlayer = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -731,23 +734,32 @@ class BetterPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
             } catch (_: Exception) {
             }
         }
-        activity!!.moveTaskToBack(false)
+        // Only move task back when actually leaving PiP — failed-entry cleanup
+        // must not background the whole app.
+        if (wasInPip) act?.moveTaskToBack(false)
         player.onPictureInPictureStatusChanged(false)
         player.disposeMediaSession()
     }
 
     private fun startPictureInPictureListenerTimer(player: BetterPlayer) {
+        stopPipHandler()
         pipHandler = Handler(Looper.getMainLooper())
         pipRunnable = Runnable {
-            if (activity!!.isInPictureInPictureMode) {
-                pipHandler!!.postDelayed(pipRunnable!!, 100)
+            val act = activity
+            // activity==null (detach/config) — do not emit false pipStop.
+            if (act == null) {
+                pipHandler?.postDelayed(pipRunnable!!, 250)
+                return@Runnable
+            }
+            if (act.isInPictureInPictureMode) {
+                pipHandler?.postDelayed(pipRunnable!!, 100)
             } else {
                 player.onPictureInPictureStatusChanged(false)
                 player.disposeMediaSession()
                 stopPipHandler()
             }
         }
-        pipHandler!!.post(pipRunnable!!)
+        pipHandler?.post(pipRunnable!!)
     }
 
     private fun dispose(player: BetterPlayer, textureId: Long) {

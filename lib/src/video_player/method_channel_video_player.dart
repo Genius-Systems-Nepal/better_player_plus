@@ -162,6 +162,12 @@ class MethodChannelVideoPlayer extends VideoPlayerPlatform {
       return null;
     }
 
+    // Guard absurd native values (Live TV / DVR) that throw RangeError in Dart.
+    const int maxEpoch = 8640000000000000;
+    if (milliseconds.abs() > maxEpoch) {
+      return null;
+    }
+
     return DateTime.fromMillisecondsSinceEpoch(milliseconds);
   }
 

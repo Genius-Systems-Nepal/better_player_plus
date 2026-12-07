@@ -73,7 +73,7 @@ class _BetterPlayerSubtitlesDrawerState extends State<BetterPlayerSubtitlesDrawe
 
   @override
   void dispose() {
-    widget.betterPlayerController.videoPlayerController!.removeListener(_updateState);
+    widget.betterPlayerController.videoPlayerController?.removeListener(_updateState);
     try {
       widget.betterPlayerController.subtitlesOverlayVisible.removeListener(_onOverlayVisibilityChanged);
     } catch (_) {}
@@ -91,7 +91,7 @@ class _BetterPlayerSubtitlesDrawerState extends State<BetterPlayerSubtitlesDrawe
   void _updateState() {
     if (mounted) {
       setState(() {
-        _latestValue = widget.betterPlayerController.videoPlayerController!.value;
+        _latestValue = widget.betterPlayerController.videoPlayerController?.value;
       });
     }
   }
