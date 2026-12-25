@@ -1000,15 +1000,22 @@ class BetterPlayerController {
   void setAppLifecycleState(AppLifecycleState appLifecycleState) {
     if (_isAutomaticPlayPauseHandled()) {
       _appLifecycleState = appLifecycleState;
-      if (appLifecycleState == AppLifecycleState.resumed) {
-        if ((_wasPlayingBeforePause ?? false) && _isPlayerVisible) {
-          play();
+      // Guard null/disposed VVC — unlock + mini remount can race this path
+      // and an uncaught StateError crashes the isolate.
+      if (videoPlayerController == null) {
+        return;
+      }
+      try {
+        if (appLifecycleState == AppLifecycleState.resumed) {
+          if ((_wasPlayingBeforePause ?? false) && _isPlayerVisible) {
+            play();
+          }
         }
-      }
-      if (appLifecycleState == AppLifecycleState.paused) {
-        _wasPlayingBeforePause ??= isPlaying();
-        pause();
-      }
+        if (appLifecycleState == AppLifecycleState.paused) {
+          _wasPlayingBeforePause ??= isPlaying();
+          pause();
+        }
+      } catch (_) {}
     }
   }
 
